@@ -22,6 +22,7 @@ Desktop app, CLI, MCP server and public API for finding and installing Rust alte
 <p align="center">
 <a href="https://github.com/rustyardorg/rustyard/releases"><img src="https://img.shields.io/github/v/release/rustyardorg/rustyard?style=flat&colorA=111111&colorB=2ea44f&label=release" alt="Latest release"></a>
 <a href="https://github.com/rustyardorg/rustyard/stargazers"><img src="https://img.shields.io/github/stars/rustyardorg/rustyard?style=flat&colorA=111111&colorB=dfb317&label=stars" alt="GitHub stars"></a>
+<a href="https://github.com/rustyardorg/rustyard/releases"><img src="https://img.shields.io/github/downloads/rustyardorg/rustyard/total?style=flat&colorA=111111&colorB=2ea44f&label=downloads" alt="Total downloads"></a>
 <a href="registry/apps"><img src="https://img.shields.io/badge/apps-200%2B-111111?style=flat&colorA=111111&colorB=2ea44f" alt="Applications in the registry"></a>
 <a href="#mcp-server-for-ai-agents"><img src="https://img.shields.io/badge/MCP-local%20%2B%20remote-111111?style=flat&colorA=111111&colorB=8a63d2" alt="MCP server, local and remote"></a>
 <a href="https://rustyard.store/api/v1/openapi.json"><img src="https://img.shields.io/badge/OpenAPI-3.1-111111?style=flat&colorA=111111&colorB=6ba539" alt="OpenAPI 3.1"></a>
