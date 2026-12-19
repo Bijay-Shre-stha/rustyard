@@ -513,7 +513,21 @@ fn monogram<'a>(name: &str, size: f32) -> Element<'a, Message> {
 }
 
 fn group_title<'a>(s: &str) -> text::Text<'a> {
-    text(s.to_string()).size(15).font(style::SEMIBOLD)
+    text(s.to_string()).size(19).font(style::SEMIBOLD)
+}
+
+/// A small heading over one part of a page, as "Replaces" or "Details".
+fn label<'a>(s: &str) -> text::Text<'a> {
+    faint(s.to_uppercase()).size(12).font(style::SEMIBOLD)
+}
+
+/// A hairline across the page.
+fn rule<'a>() -> Element<'a, Message> {
+    container(Space::new())
+        .width(FILL)
+        .height(1)
+        .style(style::divider)
+        .into()
 }
 
 fn decode(png: &[u8]) -> img::Handle {
@@ -525,26 +539,6 @@ fn decode(png: &[u8]) -> img::Handle {
 /// The Rustyard mark (pixel gear over a container), decoded once.
 static LOGO: std::sync::LazyLock<img::Handle> =
     std::sync::LazyLock::new(|| decode(include_bytes!("../../assets/logo-256.png")));
-
-/// The Rust logo from rust-lang/rust-artwork (CC-BY 4.0), filled with the
-/// accent colour: its shape and alpha are kept, every pixel takes the tint.
-fn rust_logo(tint: iced::Color) -> img::Handle {
-    let mut rgba = image::load_from_memory(include_bytes!("../../assets/rust-logo.png"))
-        .map(|i| i.to_rgba8())
-        .unwrap_or_default();
-    let [r, g, b, _] = tint.into_rgba8();
-    for px in rgba.pixels_mut() {
-        px.0 = [r, g, b, px.0[3]];
-    }
-    let (w, h) = rgba.dimensions();
-    img::Handle::from_rgba(w, h, rgba.into_raw())
-}
-
-/// In the logo orange in both themes: it is a mark, not text, and the
-/// darker text shade turns it brown on white. The asset is rendered at
-/// 128 px from the official SVG, close to its 2x size on screen, so it stays
-/// sharp instead of being shrunk from a large image.
-static RUST_LOGO: std::sync::LazyLock<img::Handle> = std::sync::LazyLock::new(|| rust_logo(iced::color!(0xfd5501)));
 
 fn logo<'a>(size: f32) -> Element<'a, Message> {
     img::Image::new(LOGO.clone()).width(size).height(size).into()
@@ -568,26 +562,7 @@ fn star<'a>(label: impl text::IntoFragment<'a>, repository: &str) -> iced::widge
 /// registry still lists an alternative for it.
 const FEATURED: [&str; 4] = rustyard_core::registry::FEATURED;
 
-/// The Discover headline: 36 pt bold. The R inside the Rust logo runs
-/// from 25.5% to 71.7% of the logo's height, so a logo of 18.6 / 0.462 px
-/// makes it as tall as the lowercase "ust" beside it (Helvetica Neue's
-/// x-height is 18.6 px at 36 pt), which keeps the gear about as tall as the
-/// words. The website does the same.
-const HEADLINE_SIZE: f32 = 36.0;
-const HEADLINE_LOGO: f32 = 40.3;
-/// How far the logo moves down so the R's foot (71.7% down it, 28.9 px)
-/// meets the words' baseline, 36.9 px below the top of their line.
-const HEADLINE_LOGO_TOP: f32 = 8.0;
-
-fn headline_word<'a>(s: &'a str, color: Option<iced::Color>) -> Element<'a, Message> {
-    let mut t = text(s).size(HEADLINE_SIZE).font(style::BOLD);
-    if let Some(c) = color {
-        t = t.color(c);
-    }
-    t.into()
-}
-
-/// A filled block around a group of facts or settings.
+/// A white block around a notice or a group of facts.
 fn panel<'a>(content: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
     container(content)
         .padding([16, 18])
@@ -596,20 +571,17 @@ fn panel<'a>(content: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
         .into()
 }
 
-/// Rows in one filled block, split by hairlines, as in a settings list.
+/// Rows on the page itself, with a hairline above, between and below them.
 fn group<'a>(rows: Vec<Element<'a, Message>>) -> Element<'a, Message> {
-    let mut col = column![];
-    for (i, r) in rows.into_iter().enumerate() {
-        if i > 0 {
-            col = col.push(container(Space::new()).width(FILL).height(1).style(style::divider));
-        }
-        col = col.push(container(r).padding([12, 0]).width(FILL));
+    let mut col = column![rule()];
+    for r in rows {
+        col = col.push(container(r).padding([13, 4]).width(FILL)).push(rule());
     }
-    container(col).padding([4, 18]).width(FILL).style(style::card).into()
+    col.width(FILL).into()
 }
 
 fn heading<'a>(title: &'a str, subtitle: &'a str) -> Element<'a, Message> {
-    column![text(title).size(28).font(style::BOLD), muted(subtitle).size(14)]
+    column![text(title).size(36).font(style::SERIF), muted(subtitle).size(14.5)]
         .spacing(6)
         .into()
 }
@@ -747,12 +719,17 @@ impl Rustyard {
 
     fn tile<'a>(&self, id: &str, name: &str, size: f32) -> Element<'a, Message> {
         let logo = self.index.app(id).and_then(|a| a.meta.icon.as_ref());
+        let radius = size * 0.25;
         match logo.and_then(|url| self.icons.get(url)?.as_ref()) {
-            Some(h) => img(h.clone())
-                .width(size)
-                .height(size)
-                .border_radius(size * 0.18)
-                .into(),
+            Some(h) => container(
+                img(h.clone())
+                    .width(size - 2.0)
+                    .height(size - 2.0)
+                    .border_radius(radius - 1.0),
+            )
+            .padding(1)
+            .style(style::logo_frame(radius))
+            .into(),
             None => monogram(name, size),
         }
     }
@@ -871,9 +848,9 @@ impl Rustyard {
             scrollable(
                 container(container(content).max_width(PAGE_WIDTH))
                     .padding(iced::Padding {
-                        top: 6.0,
+                        top: 22.0,
                         right: PAGE_MARGIN,
-                        bottom: 36.0,
+                        bottom: 48.0,
                         left: PAGE_MARGIN,
                     })
                     .center_x(FILL),

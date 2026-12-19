@@ -169,9 +169,7 @@ impl Rustyard {
                     Message::Pick(id.clone(), !picked)
                 };
                 if i > 0 {
-                    rows = rows.push(
-                        container(container(Space::new()).width(FILL).height(1).style(style::divider)).padding([0, 12]),
-                    );
+                    rows = rows.push(rule());
                 }
                 rows = rows.push(
                     button(line)
@@ -181,17 +179,16 @@ impl Rustyard {
                         .on_press(press),
                 );
             }
-            col = col.push(Space::new().height(8)).push(
-                row![
-                    text(f.incumbent.clone()).size(15).font(style::SEMIBOLD),
-                    faint(f.path.clone()).size(11).font(style::MONO),
-                ]
-                .spacing(10)
-                .align_y(Alignment::Center),
-            );
-            if !f.alternatives.is_empty() {
-                col = col.push(container(rows).padding(6).width(FILL).style(style::card));
-            }
+            let program = column![
+                text(f.incumbent.clone()).size(18).font(style::SERIF),
+                faint(f.path.clone()).size(11).font(style::MONO),
+            ]
+            .spacing(4)
+            .width(220)
+            .padding([14, 2]);
+            col = col
+                .push(rule())
+                .push(row![program, (!f.alternatives.is_empty()).then_some(rows.width(FILL))].spacing(16));
             // Partly Rust alternatives are named, so people know they exist,
             // but cannot be picked as replacements.
             let partial: Vec<&App> = f.partial.iter().filter_map(|id| self.index.app(id)).collect();
